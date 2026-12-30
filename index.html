@@ -1,336 +1,189 @@
-<!DOCTYPE HTML>
-<!--
-	Massively by HTML5 UP
-	html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
--->
-<html>
-	<head>
-		<title>Kovacs Domonkos Portfolio</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<link rel="stylesheet" href="assets/css/main.css" />
-		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
-	</head>
-	<body class="is-preload">
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Kovács Domonkos – Portfólió</title>
+	<meta name="description" content="Kovács Domonkos végzős mérnökinformatikus hallgató portfóliója: C++ és OpenGL játékok, SQL, Python, Power BI és Excel elemzések.">
+	<meta name="theme-color" content="#ffcb2e">
 
-		<!-- Wrapper -->
-			<div id="wrapper" class="fade-in">
+	<!-- Open Graph / LinkedIn előnézet -->
+	<meta property="og:title" content="Kovács Domonkos - Portfolio">
+	<meta property="og:description" content="Mérnökinformatikus hallgató | Data &amp; Support Engineering projektek (SQL, Power BI, Excel, C++)">
+	<meta property="og:image" content="images/layoffs.jpg">
+	<meta property="og:url" content="https://kovdo23.github.io/">
 
-				<!-- Intro -->
+	<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;800&display=swap">
+	<link rel="stylesheet" href="assets/css/site.css">
+	<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+	<a class="skip" href="#jatekok">Ugrás a projektekhez</a>
 
+	<nav class="nav" aria-label="Fő navigáció">
+		<a class="nav-name" href="#top">Kovács Domonkos</a>
+		<a href="#jatekok">Játékok</a>
+		<a href="#adatok">Adatok</a>
+		<a href="#rolam">Rólam</a>
+		<a href="#kapcsolat">Kapcsolat</a>
+	</nav>
 
-					<div id="intro">
-						<h1>Kovács Domonkos<br />Portfolio</h1>
-						<p>Végzős Mérnökinformatikus Hallgató</p>
-						<ul class="actions" style="margin-top: 1.5rem;">
-							<li><a href="assets/kovacs_domonkos_cv.pdf" target="_blank" class="button primary icon solid fa-download">View CV</a></li>
-						</ul>
-					</div>
+	<main>
+		<!-- Nyitó: a 3D sakk 72 mezős táblája, görgetésre szétnyílik -->
+		<header class="hero" id="top">
+			<canvas class="ball" data-ball="open" aria-hidden="true"></canvas>
+			<div class="hero-text">
+				<h1>Kovács Domonkos</h1>
+				<p>Végzős mérnökinformatikus hallgató vagyok. C++ játékmotorokat írok, és adatokból keresek válaszokat.</p>
+				<div class="buttons">
+					<a class="btn" href="assets/kovacs_domonkos_cv.pdf" target="_blank" rel="noopener">Önéletrajz (PDF)</a>
+					<a class="btn line" href="#jatekok">Projektek</a>
+				</div>
+			</div>
+			<p class="hint">Forgasd meg!</p>
+		</header>
 
+		<!-- Eszközök: görgetésre ellentétes irányba csúszó sorok -->
+		<section class="skills" aria-label="Eszközök, amelyekkel dolgozom">
+			<ul data-slide="-1"><li>C++</li><li>OpenGL</li><li>GLSL</li><li>Python</li><li>Pandas</li><li>Seaborn</li></ul>
+			<ul data-slide="1"><li>SQL</li><li>Power BI</li><li>Power Query</li><li>DAX</li><li>Excel</li><li>MySQL</li></ul>
+		</section>
 
-
-				<!-- Nav -->
-					<nav id="nav">
-						<ul class="links">
-							<li class="active"><a href="index.html">Projects</a></li>
-						</ul>
-						<ul class="icons">
-							<li><a href="https://www.linkedin.com/in/kov%C3%A1cs-domonkos-31135323a/" class="icon brands alt fa-linkedin"><span class="label">LinkedIn</span></a></li>
-							<li><a href="https://github.com/kovdo23" class="icon brands alt fa-github"><span class="label">GitHub</span></a></li>
-						</ul>
-					</nav>
-
-
-				<!-- Main -->
-					<div id="main">
-
-												<!-- Carousel Wrapper -->
-						
-						<section class="shift-projects">
-							<div class="projects-header-row">
-								<div>
-									<h2 class="carousel-section-title">C++ & OpenGL Engines</h2>
-								</div>
-								<p>Játékmotor C++ nyelven & 2D és 3D-s megvalósítások modern OpenGL használatával.</p>
-							</div>
-
-
-							<div class="bento-grid">
-								<div class="bento-card large-card">
-									<img src="images/sakk.png" alt="3D Chess Engine" class="bento-bg" />
-									<div class="bento-content">
-										<h2>3D Chess Variant Engine</h2>
-										
-										<ul class="actions">
-											<li><a href="https://github.com/kovdo23/3D_Chess_Project/blob/main/README.md" target="_blank" rel="noopener" class="button">View Project</a></li>
-											<li><a href="https://sakk.itk.ppke.hu/" target="_blank" rel="noopener" class="button primary">Play Game</a></li>
-										</ul>
-									</div>
-								</div>
-
-								<div class="bento-column">
-									<div class="bento-card small-card">
-										<img src="images/bolygok.png" alt="3D Solar System Model" class="bento-bg" />
-										<div class="bento-content">
-											<h3>3D Solar System Model</h3>
-											<ul class="actions">
-												<li><a href="https://github.com/kovdo23/Solar_System_Model/blob/main/README.md" target="_blank" rel="noopener" class="button small">View Code</a></li>
-												<li><a href="solar_system/index.html" target="_blank" rel="noopener" class="button primary small">Play</a></li>
-											</ul>
-										</div>
-									</div>
-									<div class="bento-card small-card">
-										<img src="images/kigyo.png" alt="Unique Snake Game" class="bento-bg" />
-										<div class="bento-content">
-											<h3>Unique Snake Game</h3>
-											<ul class="actions">
-												<li><a href="https://github.com/kovdo23/Snake_Project/blob/main/README.md" target="_blank" rel="noopener" class="button small">View Code</a></li>
-												<li><a href="snake/index.html" target="_blank" rel="noopener" class="button primary small">Play Game</a></li>
-											</ul>
-										</div>
-									</div>
-								</div>
-							</div>
-						</section>
-						
-
-						<!-- CÍM -->
-						<h2 class="carousel-section-title">Data & Analytics Projects</h2>
-
-						<!-- Carousel Wrapper -->
-						<div class="carousel-wrapper">
-							<!-- Bal nyíl -->
-							<button class="carousel-btn prev-btn"><i class="fas fa-chevron-left"></i></button>
-							
-							<div class="carousel-track-container">
-								<!-- A meglévő posts section, mostantól carousel-track ként működik -->
-								<section class="posts carousel-track">
-
-
-									<!-- Projects -->
-
-											<!-- Featured Post: SQL Data Cleaning & EDA -->
-										<article>
-											<header>
-												<h2><a href="https://github.com/kovdo23/SQL_Project/blob/main/README.md" target="_blank" rel="noopener">Layoffs Data Cleaning<br />& EDA (MySQL)</a></h2>
-												<p>Globális technológiai leépítési adatok tisztítása, duplikáció- és null-kezelése MySQL-ben, majd mélyreható trendelemzés ablakfüggvényekkel és CTE-kkel.</p>
-											</header>
-											<a href="https://github.com/kovdo23/SQL_Project/blob/main/README.md" target="_blank" rel="noopener" class="image main"><img src="images/layoffs.jpg" alt="Layoffs SQL Project" /></a>
-											<ul class="actions special">
-												<li><a href="https://github.com/kovdo23/SQL_Project/blob/main/README.md" target="_blank" rel="noopener" class="button large">View Code & Analysis</a></li>
-											</ul>
-										</article>
-
-
-
-											<!-- Featured Post: E-Commerce Stockout & Revenue Analysis (Python) -->
-										<article>
-											<header>
-												<h2><a href="https://github.com/kovdo23/Python_Project/blob/main/python_project.ipynb" target="_blank" rel="noopener">E-Commerce Stockout<br />& Lost Revenue Analysis (Python)</a></h2>
-												<p>ASOS termékadatok tisztítása és feldolgozása Pandas segítségével: készlethiány-arány és kieső árbevétel modellezése, valamint vizualizáció Seabornnal.</p>
-											</header>
-											<a href="https://github.com/kovdo23/Python_Project/blob/main/python_project.ipynb" target="_blank" rel="noopener" class="image main"><img src="images/na_feb_10.jpg" alt="E-Commerce Stockout Analysis Python Project" /></a>
-											<ul class="actions special">
-												<li><a href="https://github.com/kovdo23/Python_Project/blob/main/python_project.ipynb" target="_blank" rel="noopener" class="button large">View Code & Analysis</a></li>
-											</ul>
-										</article>
-										
-											<!-- Power BI -->
-										<article>
-											<header>
-												<h2><a href="https://github.com/kovdo23/PowerBI_Project/blob/main/README.md" target="_blank" rel="noopener">Data Professional Survey<br />(Power BI)</a></h2>
-												<p>Nyers kérdőíves felmérés tisztítása Power Query-vel, majd interaktív dashboard felépítése a fizetések, programozási nyelvek és munka-magánélet egyensúly elemzésére.</p>
-
-											</header>
-											<a href="https://github.com/kovdo23/PowerBI_Project/blob/main/README.md" target="_blank" rel="noopener" class="image fit"><img src="images/powerbi.jpg" alt="Power BI Dashboard" /></a>
-											<ul class="actions special">
-												<li><a href="https://github.com/kovdo23/PowerBI_Project/blob/main/README.md" target="_blank" rel="noopener" class="button">View Project</a></li>
-											</ul>
-										</article>
-
-											<!-- Excel -->
-										<article>
-											<header>
-												<h2><a href="https://github.com/kovdo23/Excel_Project/blob/main/README.md" target="_blank" rel="noopener">Bike Sales Analysis<br />(Excel)</a></h2>
-												<p>Demográfiai ügyféladatok tisztítása, dinamikus korcsoport-oszlopok kialakítása IF függvényekkel, valamint interaktív értékesítési dashboard Pivot táblákkal és szeletelőkkel.</p>
-
-											</header>
-											<a href="https://github.com/kovdo23/Excel_Project/blob/main/README.md" target="_blank" rel="noopener" class="image fit"><img src="images/bikers.jpg" alt="Excel Dashboard" /></a>
-											<ul class="actions special">
-												<li><a href="https://github.com/kovdo23/Excel_Project/blob/main/README.md" target="_blank" rel="noopener" class="button">View Project</a></li>
-											</ul>
-										</article>
-
-
-								</section>
-							</div>
-
-							<button class="carousel-btn next-btn"><i class="fas fa-chevron-right"></i></button>
-						</div>
-						
-
-					</div><!-- /#main lezárása -->
-
-					<!-- Footer / Elérhetőségek -->
-					<footer id="footer">
-						<section class="split contact" style="width: 100%;">
-							<section class="alt">
-								<h3>Helyszín</h3>
-								<p>Budapest</p>
-							</section>
-							<section>
-								<h3>Telefon</h3>
-								<p>+36 30 822 8428</p>
-							</section>
-							<section>
-								<h3>Email</h3>
-								<p>domonkos2800@gmail.com</p>
-							</section>
-							<section>
-								<h3>Munkahely</h3>
-								<p><a href="https://aimotive.com/" target="_blank" rel="noopener">aiMotive</a></p> 
-							</section>
-							<section>
-								<h3>Social</h3>
-								<ul class="icons alt">
-									<li><a href="https://www.linkedin.com/in/kov%C3%A1cs-domonkos-31135323a/" target="_blank" rel="noopener" class="icon brands alt fa-linkedin"><span class="label">LinkedIn</span></a></li>
-									<li><a href="https://github.com/kovdo23" target="_blank" rel="noopener" class="icon brands alt fa-github"><span class="label">GitHub</span></a></li>
-								</ul>
-							</section>
-						</section>
-					</footer>	
-				
-
-
+		<!-- Játékok: egymásra csúszó színes kártyák -->
+		<section class="games" id="jatekok">
+			<div class="head">
+				<h2 data-reveal>Játékok és 3D motorok</h2>
+				<p data-reveal>C++ nyelven, modern OpenGL-lel. Mindhárom kipróbálható a böngészőben.</p>
 			</div>
 
+			<ul class="stack">
+				<li>
+					<article class="game chess">
+						<div class="game-text">
+							<h3>3D Chess Variant Engine</h3>
+							<p>Sakkváltozat egy 72 mezős, gömbszerű táblán, amely 12 ötszögből és 60 hatszögből áll. A motor állapotgépe és lépésellenőrzése objektumorientált C++ architektúrára épül.</p>
+							<p class="tags">C++, OOP, adatszerkezetek, algoritmusok</p>
+							<div class="buttons">
+								<a class="btn" href="https://sakk.itk.ppke.hu/" target="_blank" rel="noopener">Játék indítása</a>
+								<a class="btn line" href="https://github.com/kovdo23/3D_Chess_Project/blob/main/README.md" target="_blank" rel="noopener">Forráskód</a>
+							</div>
+						</div>
+						<div class="game-art"><img src="images/vector/sakk.svg" width="1000" height="1000" alt="Gömbszerű, ötszögekből és hatszögekből álló színes sakktábla bábukkal" loading="lazy"></div>
+					</article>
+				</li>
+				<li>
+					<article class="game solar">
+						<div class="orbits" aria-hidden="true"><i></i><i></i><i></i></div>
+						<div class="game-text">
+							<h3>3D Solar System Model</h3>
+							<p>Interaktív naprendszer szabadon mozgatható, belső nézetes kamerával, textúrázott bolygókkal, dinamikus világítással és ütközésvizsgálattal.</p>
+							<p class="tags">C++, OpenGL, GLSL, GLFW</p>
+							<div class="buttons">
+								<a class="btn" href="solar_system/index.html" target="_blank" rel="noopener">Repülés indítása</a>
+								<a class="btn line" href="https://github.com/kovdo23/Solar_System_Model/blob/main/README.md" target="_blank" rel="noopener">Forráskód</a>
+							</div>
+						</div>
+						<div class="game-art"><img class="screen" src="images/vector/naprendszer.svg" width="1200" height="760" alt="Színes, kocka alakú bolygók keringenek a kocka alakú Nap körül" loading="lazy"></div>
+					</article>
+				</li>
+				<li>
+					<article class="game snake">
+						<div class="game-text">
+							<h3>Unique Snake Game</h3>
+							<p>Snake, ahol a pályát te építed meg indulás előtt. A kígyó színe zónánként változik, a kék kockák csapdák, a zöldek életet adnak.</p>
+							<p class="tags">C++, OpenGL, GLSL, GLFW</p>
+							<div class="buttons">
+								<a class="btn" href="snake/index.html" target="_blank" rel="noopener">Játék indítása</a>
+								<a class="btn line" href="https://github.com/kovdo23/Snake_Project/blob/main/README.md" target="_blank" rel="noopener">Forráskód</a>
+							</div>
+						</div>
+						<div class="game-art"><img class="screen" src="images/vector/snake.svg" width="1200" height="780" alt="Snake-pálya: a kígyó színt vált a zónahatáron, körülötte falak, csapdák és életek" loading="lazy"></div>
+						<div class="crawler" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+					</article>
+				</li>
+			</ul>
+		</section>
 
-		<!-- Open Graph / LinkedIn előnézet -->
-		<meta property="og:title" content="Kovács Domonkos - Portfolio" />
-		<meta property="og:description" content="Mérnökinformatikus hallgató | Data & Support Engineering projektek (SQL, Power BI, Excel, C++)" />
-		<meta property="og:image" content="images/layoffs.jpg" />
-		<meta property="og:url" content="https://kovdo23.github.io/" />
-		<link rel="icon" type="image/png" href="images/favicon.png" />
+		<!-- Adatprojektek: függőleges görgetésre oldalra haladó sáv -->
+		<section class="data" id="adatok">
+			<div class="data-pin">
+				<h2>Adatelemzés</h2>
+				<div class="track" tabindex="-1">
+					<article>
+						<div class="pic"><img src="images/vector/leepitesek.svg" width="1200" height="800" alt="Összepakolt doboz és üres irodai szék csökkenő oszlopok előtt" loading="lazy"></div>
+						<h3>Layoffs Data Cleaning &amp; EDA</h3>
+						<p>Globális technológiai leépítések adatainak tisztítása, duplikációk és hiányzó értékek kezelése, majd trendelemzés ablakfüggvényekkel és CTE-kkel.</p>
+						<p class="tags">MySQL</p>
+						<a class="btn" href="https://github.com/kovdo23/SQL_Project/blob/main/README.md" target="_blank" rel="noopener" aria-label="Layoffs elemzés megnyitása">Elemzés megnyitása</a>
+					</article>
+					<article>
+						<div class="pic"><img src="images/vector/keszlethiany.svg" width="1200" height="800" alt="Ruhaállvány, amelyről két darab elfogyott" loading="lazy"></div>
+						<h3>E-Commerce Stockout &amp; Lost Revenue</h3>
+						<p>ASOS termékadatok feldolgozása: a készlethiány arányának és a kieső árbevételnek a modellezése, vizualizációkkal.</p>
+						<p class="tags">Python, Pandas, Seaborn</p>
+						<a class="btn" href="https://github.com/kovdo23/Python_Project/blob/main/python_project.ipynb" target="_blank" rel="noopener" aria-label="E-Commerce elemzés megnyitása">Elemzés megnyitása</a>
+					</article>
+					<article>
+						<div class="pic"><img src="images/vector/felmeres.svg" width="1200" height="800" alt="Monitor színes diagramokkal" loading="lazy"></div>
+						<h3>Data Professional Survey</h3>
+						<p>Nyers kérdőív tisztítása, majd interaktív dashboard a fizetésekről, a programozási nyelvekről és a munka-magánélet egyensúlyáról.</p>
+						<p class="tags">Power BI, Power Query, DAX</p>
+						<a class="btn" href="https://github.com/kovdo23/PowerBI_Project/blob/main/README.md" target="_blank" rel="noopener" aria-label="Data Professional Survey megnyitása">Elemzés megnyitása</a>
+					</article>
+					<article>
+						<div class="pic"><img src="images/vector/kerekpar.svg" width="1200" height="800" alt="Korallszínű kerékpár egy dombos út szélén" loading="lazy"></div>
+						<h3>Bike Sales Analysis</h3>
+						<p>Demográfiai ügyféladatok tisztítása, korcsoportok képzése IF függvényekkel, értékesítési dashboard Pivot táblákkal és szeletelőkkel.</p>
+						<p class="tags">Excel</p>
+						<a class="btn" href="https://github.com/kovdo23/Excel_Project/blob/main/README.md" target="_blank" rel="noopener" aria-label="Bike Sales elemzés megnyitása">Elemzés megnyitása</a>
+					</article>
+				</div>
+			</div>
+		</section>
 
-		<!-- Scripts -->
-			<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/jquery.scrollex.min.js"></script>
-			<script src="assets/js/jquery.scrolly.min.js"></script>
-			<script src="assets/js/browser.min.js"></script>
-			<script src="assets/js/breakpoints.min.js"></script>
-			<script src="assets/js/util.js"></script>
-			<script src="assets/js/main.js"></script>
+		<!-- Rólam: a szöveg görgetésre szavanként színeződik ki -->
+		<section class="about" id="rolam">
+			<h2 class="small-head">Rólam</h2>
+			<p class="statement" data-words>Célom, hogy analitikus gondolkodásomat a szoftverfejlesztés, az adatkezelés és az üzemeltetés metszetében kamatoztassam.</p>
+			<div class="facts">
+				<div data-reveal>
+					<h3>aiMotive</h3>
+					<p class="when">2025 márciusától</p>
+					<p>Annotation and Data Management Intern: Kamera- és LiDAR-adatok jelölése, ellenőrzése és rendszerezése önvezető modellek tanításához.</p>
+					<a href="https://aimotive.com/" target="_blank" rel="noopener">aimotive.com</a>
+				</div>
+				<div data-reveal>
+					<h3>PPKE ITK</h3>
+					<p class="when">2022-től</p>
+					<p>Mérnökinformatikus BSc a Pázmány Péter Katolikus Egyetem Információs Technológiai és Bionikai Karán.</p>
+				</div>
+				<div data-reveal>
+					<h3>Semmelweis</h3>
+					<p class="when">2026 decemberétől</p>
+					<p>Alkalmazás üzemeletető vagyok a Semmelweis Informatikai Ügyféltámogatási Igazgatóságán</p>
+				</div>
+			</div>
+		</section>
+	</main>
 
-			
+	<!-- Kapcsolat: a szétnyílt test itt áll újra össze -->
+	<footer class="contact" id="kapcsolat">
+		<canvas class="ball" data-ball="close" aria-hidden="true"></canvas>
+		<div class="contact-text">
+			<h2>Beszéljünk!</h2>
+			<a class="mail" href="mailto:domonkos2800@gmail.com">domonkos2800@gmail.com</a>
+			<ul>
+				<li><a href="tel:+36308228428">+36 30 822 8428</a></li>
+				<li><a href="https://www.linkedin.com/in/kov%C3%A1cs-domonkos-31135323a/" target="_blank" rel="noopener">LinkedIn</a></li>
+				<li><a href="https://github.com/kovdo23" target="_blank" rel="noopener">GitHub</a></li>
+				<li>Budapest</li>
+			</ul>
+		</div>
+	</footer>
 
-			<script>
-				document.addEventListener('DOMContentLoaded', () => {
-					// Megkeressük az összes carousel "dobozt" az oldalon
-					const carousels = document.querySelectorAll('.carousel-wrapper');
-
-					carousels.forEach(wrapper => {
-						const track = wrapper.querySelector('.carousel-track');
-						if (!track) return;
-						
-						const nextBtn = wrapper.querySelector('.next-btn');
-						const prevBtn = wrapper.querySelector('.prev-btn');
-						
-						let autoPlayInterval;
-						let isTransitioning = false; // Megakadályozza a duplikált kattintást animáció közben
-
-						// Dinamikusan kiszámolja, hogy pontosan mennyit kell tolni (kártya szélessége + a köztük lévő rés)
-						function getStep() {
-							const card = track.querySelector('article');
-							if (!card) return 0;
-							const cardWidth = card.getBoundingClientRect().width;
-							const gap = parseFloat(getComputedStyle(track).gap) || 0;
-							return cardWidth + gap;
-						}
-
-						function moveToNext() {
-							if (isTransitioning) return; // Ha már mozog, nem indítunk új animációt
-							isTransitioning = true;
-
-							const step = getStep();
-							
-							// Ráadjuk az animációt és eltoljuk balra egy kártyányit
-							track.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
-							track.style.transform = `translateX(-${step}px)`;
-
-							// Amikor befejeződött a csúszás...
-							track.addEventListener('transitionend', function handler() {
-								track.removeEventListener('transitionend', handler);
-								
-								// ...az első elemet áttesszük a legvégére a HTML-ben
-								track.appendChild(track.firstElementChild);
-								
-								// ...és azonnal (animáció nélkül) visszaugrunk a kiinduló pozícióra
-								track.style.transition = 'none';
-								track.style.transform = 'translateX(0)';
-								
-								isTransitioning = false;
-							});
-						}
-
-						function moveToPrev() {
-							if (isTransitioning) return;
-							isTransitioning = true;
-
-							const step = getStep();
-							
-							// 1. Animáció nélkül áttesszük a legutolsó elemet a legelejére
-							track.style.transition = 'none';
-							track.prepend(track.lastElementChild);
-							
-							// 2. Azonnal eltoljuk a sávot balra, hogy úgy tűnjön, még nem történt semmi
-							track.style.transform = `translateX(-${step}px)`;
-							
-							// 3. Kikényszerítjük a rajzolást (reflow), hogy a böngésző regisztrálja a fenti ugrást
-							void track.offsetWidth; 
-							
-							// 4. Ráadjuk az animációt, és becsúsztatjuk a helyére
-							track.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
-							track.style.transform = 'translateX(0)';
-
-							track.addEventListener('transitionend', function handler() {
-								track.removeEventListener('transitionend', handler);
-								isTransitioning = false;
-							});
-						}
-
-						// Gombok eseménykezelői
-						if (nextBtn) {
-							nextBtn.addEventListener('click', () => {
-								moveToNext();
-								resetAutoPlay(); // Újraindítja az automata lapozást, hogy ne váltson rögtön a kattintás után
-							});
-						}
-
-						if (prevBtn) {
-							prevBtn.addEventListener('click', () => {
-								moveToPrev();
-								resetAutoPlay();
-							});
-						}
-
-						function startAutoPlay() {
-							autoPlayInterval = setInterval(moveToNext, 5000);
-						}
-
-						function resetAutoPlay() {
-							clearInterval(autoPlayInterval);
-							startAutoPlay();
-						}
-
-						// Automata lapozás indítása
-						startAutoPlay();
-					});
-				});
-			</script>
-
-	</body>
-
-
+	<script src="assets/js/site.js"></script>
+</body>
 </html>
-
