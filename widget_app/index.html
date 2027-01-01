@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget alkalmazás - Kovács Domonkos</title>
+    <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@800&display=swap">
+    <style>
+        body { margin: 0; padding: 20px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+            background: #ffcb2e; color: #2a1546; font-family: "Figtree", "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+        body > * { width: 100%; max-width: 800px; box-sizing: border-box; }
+        .header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        h1, h2 { margin: 0; font-family: "Gabarito", "Trebuchet MS", sans-serif; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+        h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+        h2 { font-size: 1.3rem; }
+        .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; box-sizing: border-box; border: 2px solid #2a1546; border-radius: 12px;
+            background: #2a1546; color: #fff; font: 600 1rem/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; }
+        .btn.line { background: transparent; color: #2a1546; }
+        :focus-visible { outline: 3px solid #2a1546; outline-offset: 3px; }
+        .controls { margin: 0 0 15px; }
+        .name { display: none; margin-bottom: 15px; font-weight: 600; }
+        .name input { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 12px; box-sizing: border-box; border: 2px solid #2a1546; border-radius: 12px; background: #fff; color: #2a1546; font: 1rem "Figtree", sans-serif; }
+        @media (any-pointer: coarse) { .name { display: block; } }
+        #canvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 510; border-radius: 12px; background: #404040; }
+        .file { margin-top: 20px; padding: 20px; border-radius: 16px; background: #fff; }
+        .file p { margin: 8px 0 12px; }
+        .file pre { min-height: 3em; max-height: 200px; margin: 0 0 14px; padding: 12px; overflow: auto; border-radius: 12px; background: #1b0d2f; color: #fff; font: 14px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Widget alkalmazás (C++ / SDL2)</h1>
+        <a href="../index.html" class="btn">← Vissza a portfólióra</a>
+    </div>
+
+    <p class="controls">Tanárok és szakjaik nyilvántartása. Írj be egy nevet, válassz mindkét szaklistából (egy szakhoz a másodikban az <strong>-egyszakos-</strong> elemet), majd nyomd meg az <strong>Uj</strong> gombot. A <strong>fajlba</strong> ment és kiüríti a listát, a <strong>fajlbol</strong> visszatölti.</p>
+
+    <label class="name">Név (érintőképernyőn itt írd be)
+        <input id="nev" type="text" value="peti" maxlength="20" autocomplete="off">
+    </label>
+
+    <canvas id="canvas" tabindex="0" aria-label="A Widget alkalmazás ablaka" oncontextmenu="event.preventDefault()"></canvas>
+
+    <section class="file">
+        <h2>adatok.txt</h2>
+        <p id="allapot" role="status">Betöltés…</p>
+        <pre id="tartalom" tabindex="0" aria-label="Az adatok.txt tartalma"></pre>
+        <div class="buttons">
+            <button class="btn" id="letoltes" type="button" disabled>Letöltés</button>
+            <button class="btn line" id="minta" type="button" disabled>Mintaadatok visszaállítása</button>
+        </div>
+    </section>
+
+    <script>
+        // A program egy virtuális adatok.txt fájlt ír és olvas a memóriában, a látogató gépéhez nem fér hozzá.
+        // Mentéskor a tartalom a böngésző tárolójába is bekerül, ezért újratöltés után is megmarad.
+        const FAJL = 'adatok.txt', KULCS = 'widget-alkalmazas-adatok';
+        const $ = id => document.getElementById(id);
+        let minta = '';
+
+        const olvas = () => Module.FS.readFile(FAJL, { encoding: 'utf8' });
+        function mutat(szoveg) {
+            $('tartalom').textContent = olvas();
+            $('allapot').textContent = szoveg;
+        }
+        function tarol(ertek) {   // privát módban vagy betelt tárolónál hibát dobhat
+            try {
+                if (ertek === null) localStorage.removeItem(KULCS); else localStorage.setItem(KULCS, ertek);
+                return true;
+            } catch { return false; }
+        }
+
+        var Module = {
+            canvas: $('canvas'),
+            printErr: text => console.error(text),
+            preRun: [() => { Module.ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = '#canvas'; }],   // a lap többi mezője is kapjon billentyűt
+            onRuntimeInitialized() {
+                minta = olvas().replace(/\r/g, '');
+                let mentett = null;
+                try { mentett = localStorage.getItem(KULCS); } catch {}
+                Module.FS.writeFile(FAJL, mentett ?? minta);
+                mutat(mentett === null ? 'Mintaadatok. A programban a „fajlbol” gomb tölti be őket.' : 'A legutóbbi mentésed. A programban a „fajlbol” gomb tölti be.');
+                $('letoltes').disabled = $('minta').disabled = false;
+            },
+            mentve() {   // a C++ hívja a „fajlba” gomb után
+                mutat(tarol(olvas()) ? 'Elmentve ebben a böngészőben. Csak te látod, és újratöltés után is megmarad.'
+                                     : 'Elmentve, de a böngésző nem enged tartós tárolást: az oldal bezárásakor elvész.');
+            },
+            onAbort() { $('allapot').textContent = 'A program leállt. Töltsd újra az oldalt, a mentett adatok megmaradnak.'; }
+        };
+
+        $('letoltes').onclick = () => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([olvas()], { type: 'text/plain;charset=utf-8' }));
+            a.download = FAJL;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+        $('minta').onclick = () => {
+            Module.FS.writeFile(FAJL, minta);
+            tarol(null);
+            mutat('Mintaadatok visszaállítva. A programban a „fajlbol” gomb tölti be őket.');
+        };
+        $('nev').oninput = e => Module.ccall && Module.ccall('nev_beallit', null, ['string'], [e.target.value]);
+        // Az SDL az utolsó egérmozgás helyét használja, ezért kattintás előtt elküldjük neki a pontos pozíciót
+        $('canvas').addEventListener('mousedown', e => $('canvas').dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY })), true);
+        // A Tab, a funkcióbillentyűk és a Ctrl-kombinációk maradjanak a böngészőé
+        $('canvas').addEventListener('keydown', e => { if (e.key === 'Tab' || e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key)) e.stopImmediatePropagation(); }, true);
+        $('canvas').addEventListener('pointerdown', () => $('canvas').focus({ preventScroll: true }));
+    </script>
+    <script async src="index.js" onerror="document.getElementById('allapot').textContent='A program nem töltődött be. Frissítsd az oldalt.'"></script>
+</body>
+</html>

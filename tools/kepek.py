@@ -26,6 +26,18 @@ def save(name, w, h, parts):
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n' + '\n'.join(parts) + '\n</svg>\n')
 
 
+def inline(name, w, h, label, parts):
+    """Közvetlenül az index.html-be írja a képet, mert a részeit az oldal mozgatja"""
+    page = os.path.join(os.path.dirname(__file__), '..', 'index.html')
+    with open(page, encoding='utf-8', newline='') as f: html = f.read()
+    nl = '\r\n' if '\r\n' in html else '\n'
+    svg = nl.join([f'<svg class="screen" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{label}">', *parts, '</svg>'])
+    start, end = f'<!-- {name}-kep: tools/kepek.py írja -->', f'<!-- /{name}-kep -->'
+    assert html.count(start) == 1 and html.count(end) == 1
+    html = html[:html.index(start) + len(start)] + svg + html[html.index(end):]
+    with open(page, 'w', encoding='utf-8', newline='') as f: f.write(html)
+
+
 # ---------- 3D segédek ----------
 def add(a, b): return tuple(x + y for x, y in zip(a, b))
 def mul(a, k): return tuple(x * k for x in a)
@@ -99,6 +111,7 @@ def chess():
             del col[i]; used[k] -= 1
         return False
     assert paint()
+
     tiles = []
     for i, n in enumerate(N):
         u = unit(sub(N[links[i][0]], mul(n, dot(n, N[links[i][0]])))); w = cross(n, u)
@@ -183,7 +196,8 @@ def solar():
     save('naprendszer', 1200, 760, o)
 
 
-# ---------- Snake ----------
+# ---------- Snake: a kígyó görgetésre végigjárja az útvonalat ----------
+# Az útvonal minden mezője előre meg van rajzolva, a site.js csak azt dönti el, melyik látszik.
 def snake():
     C, o = 60, [rect(0, 0, 1200, 780, INK), rect(600, 0, 600, 780, INK2)]
     o += [circle(x*C, y*C, 3, INK3) for x in range(1, 20) for y in range(1, 13)]
@@ -191,13 +205,51 @@ def snake():
         X, Y, s = x*C+4, y*C+4, C-8
         return poly([(X, Y+s), (X+s, Y+s), (X+s, Y), (X+s+d, Y+d), (X+s+d, Y+s+d), (X+d, Y+s+d)], shade(c, .5)) + rect(X, Y, s, s, c)
     walls = [(3, 8), (4, 8), (5, 8), (5, 9), (5, 10), (13, 1), (13, 2), (14, 2), (15, 2), (16, 9), (17, 9), (17, 8)]
-    body = [(2, 2), (2, 3), (2, 4), (3, 4), (4, 4), (5, 4), (6, 4), (7, 4), (7, 5), (7, 6), (8, 6), (9, 6), (10, 6), (11, 6), (12, 6), (12, 5), (13, 5), (14, 5)]
-    things = [(x, y, LILAC) for x, y in walls] + [(x, y, CORAL if x < 10 else YELLOW) for x, y in body]
-    things += [(9, 2, BLUE), (18, 3, BLUE), (9, 10, BLUE), (2, 11, GREEN), (16, 11, GREEN), (17, 5, PINK)]
-    o += [block(*t) for t in sorted(things, key=lambda t: t[1]*100 + t[0])]
-    hx, hy = 14*C, 5*C
-    o += [rect(hx+36, hy+12, 13, 13, INK), rect(hx+36, hy+36, 13, 13, INK)]
-    save('snake', 1200, 780, o)
+    traps, lives = [(9, 2), (18, 3), (9, 10)], [(2, 11), (16, 11)]
+    foods = [(17, 5), (13, 10), (8, 8), (11, 3)]      # egyszerre egy látszik, az evés után jön a következő
+    route = [(2, 2)]
+    for x, y in ((2, 4), (7, 4), (7, 6), (12, 6), (12, 5), (18, 5), (18, 10), (11, 10), (11, 8), (7, 8), (7, 13), (7, 14), (11, 14)):   # töréspontok; a 13. sortól felül folytatódik
+        while route[-1] != (x, y):
+            a, b = route[-1]
+            route.append((a + (x > a) - (x < a), b + (y > b) - (y < b)))
+    route = [(x, y % 13) for x, y in route]
+    assert len(set(route)) == len(route) and not set(route) & set(walls + traps + lives)
+    assert [f in route for f in foods] == [True, True, True, False]
+    REST = 17      # ennyiedik mezőn áll a fej, ha nincs animáció
+    things = [(x, y, LILAC, '') for x, y in walls] + [(x, y, BLUE, '') for x, y in traps] + [(x, y, GREEN, '') for x, y in lives]
+    things += [(x, y, PINK, f'data-food="{route.index((x, y)) if (x, y) in route else -1}"' + (' class="off"' if i else '')) for i, (x, y) in enumerate(foods)]
+    things += [(x, y, CORAL if x < 10 else YELLOW, f'data-cell="{i}"' + (' class="off"' if i > REST else '')) for i, (x, y) in enumerate(route)]
+    for x, y, c, attr in sorted(things, key=lambda t: t[1]*100 + t[0]): o.append(f'<g {attr}>{block(x, y, c)}</g>' if attr else block(x, y, c))
+    hx, hy = route[REST]
+    o.append(f'<g class="face" transform="translate({hx*C} {hy*C})">{rect(36, 12, 13, 13, INK)}{rect(36, 36, 13, 13, INK)}</g>')
+    inline('snake', 1200, 780, 'Snake-pálya: a kígyó színt vált a zónahatáron, körülötte falak, csapdák és életek', o)
+
+
+# ---------- Widget alkalmazás: görgetésre darabokból összeálló programablak ----------
+# Ez közvetlenül az index.html-be kerül, mert a részeit a site.css mozgatja (.widget .part).
+def widget():
+    def part(start, x, y, turn, *shapes):
+        """start: a kártya beérkezésének mely pontján indul; x, y, turn: honnan és milyen szögből érkezik"""
+        return f'<g class="part" style="--s:{start};--x:{x};--y:{y};--a:{turn}">{"".join(shapes)}</g>'
+    o = [rect(0, 0, 1200, 780, CORAL, 40), path('M810 0H1160Q1200 0 1200 40V313A250 250 0 0 1 810 0Z', PINK), path('M0 553A190 190 0 0 1 270 780H40Q0 780 0 740Z', shade(CORAL, .18))]
+    o.append(part(.66, -270, 20, -14, '<g transform="rotate(8 985 520)">', path('M880 360H1030L1100 430V690H880Z', WHITE), poly([(1030, 360), (1100, 430), (1030, 430)], LILAC),   # adatok.txt
+                  *(rect(912, 464 + i*42, w, 15, c, 7) for i, (w, c) in enumerate(((150, INK), (112, CORAL), (138, INK), (90, GREEN)))), '</g>'))
+    o += [rect(104, 104, 776, 600, shade(CORAL, .45), 28), rect(80, 80, 800, 600, INK, 28), rect(80, 80, 800, 64, INK3, 28), rect(80, 116, 800, 28, INK3)]
+    o += [circle(118 + i*34, 112, 10, c) for i, c in enumerate((CORAL, YELLOW, GREEN))]
+    o.append(part(.34, -420, -260, -38, rect(116, 180, 300, 62, WHITE, 10), rect(136, 203, 120, 16, INK, 8), rect(268, 194, 5, 34, CORAL)))      # névmező
+    for x, pick, start, dx, turn in ((456, 1, .38, 60, 24), (660, 3, .42, 420, 46)):                            # szaklisták
+        rows = [(rect(x+8, 190 + i*41, 168, 37, GREEN, 8) if i == pick else '') + rect(x+22, 202 + i*41, w, 13, INK if i == pick else LILAC, 6) for i, w in enumerate((92, 116, 74, 104))]
+        o.append(part(start, dx, -400, turn, rect(x, 180, 184, 180, WHITE, 10), *rows))
+    for i, (c, dx, dy, turn) in enumerate(((YELLOW, -400, 60, -80), (PINK, -330, 330, 65), (GREEN, -150, 480, -50))):
+        o.append(part(round(.44 + i*.04, 2), dx, dy, turn, rect(116 + i*104, 282, 88, 56, c, 12), rect(138 + i*104, 304, 44, 12, INK, 6)))
+    o.append(part(.4, 60, 480, 10, rect(116, 394, 728, 250, WHITE, 12), rect(806, 408, 20, 222, LILAC, 10), rect(806, 408, 20, 96, INK3, 10)))   # tanárok listája
+    for i, (c, w, subj) in enumerate(((CORAL, 150, (GREEN, YELLOW)), (GREEN, 196, (PINK,)), (BLUE, 124, (YELLOW, CORAL)))):
+        y, s = 408 + i*76, .52 + i*.05
+        bg = rect(126, y, 660, 70, '#f1e9f6', 10) if i == 1 else ''
+        o.append(part(round(s, 2), -250, 40 + i*50, -12, bg, circle(168, y+26, 13, c), path(f'M144 {y+60}Q146 {y+42} 168 {y+42}Q190 {y+42} 192 {y+60}Z', c), rect(216, y+27, w, 16, INK, 8)))
+        o += [part(round(s + .04 + k*.03, 2), 520 - k*60, 90*(i-1), 70 - k*130, rect(470 + k*146, y+18, 130, 34, t, 17)) for k, t in enumerate(subj)]
+    o.append(part(.68, 330, 200, 40, path('M800 590L800 706L830 680L850 726L876 714L855 670L894 667Z', WHITE, f'stroke="{INK}" stroke-width="10" stroke-linejoin="round"')))
+    inline('widget', 1200, 780, 'Programablak névmezővel, szaklistákkal és tanárok listájával, mellette egy szövegfájl', o)
 
 
 # ---------- Leépítések: kiürített asztal ----------
@@ -287,4 +339,4 @@ def bike():
 
 
 if __name__ == '__main__':
-    for draw in (chess, solar, snake, layoffs, stockout, survey, bike): draw()
+    for draw in (chess, solar, snake, widget, layoffs, stockout, survey, bike): draw()

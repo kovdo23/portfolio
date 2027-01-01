@@ -1,0 +1,316 @@
+diff --git a/graphicslib/graphics.cpp b/graphicslib/graphics.cpp
+index 21279a6..53fb092 100644
+--- a/graphicslib/graphics.cpp
++++ b/graphicslib/graphics.cpp
+@@ -586,7 +586,14 @@ genv::grinput& genv::grinput::wait_event(event& ev)
+     do
+     {
+         SDL_Event se;
+-        if (!SDL_WaitEvent(&se))
++#ifdef __EMSCRIPTEN__
++        if (!SDL_PollEvent(&se)) { ev = nullev; return *this; } // a bongeszoben nem varakozhatunk: ures esemeny
++#endif
++        if (false
++#ifndef __EMSCRIPTEN__
++            || !SDL_WaitEvent(&se)
++#endif
++        )
+         {
+             quit = true;
+             return *this;
+diff --git a/jatekmester.cpp b/jatekmester.cpp
+index 7f3486c..459c242 100644
+--- a/jatekmester.cpp
++++ b/jatekmester.cpp
+@@ -1,6 +1,22 @@
+ #include "jatekmester.hpp"
+ #include <iostream>
+ #include "fstream"
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#include <SDL2/SDL.h>
++
++// Telefonon a lap sajat nevmezoje irja at a programe-t
++static TextInput * web_nev = nullptr;
++extern "C" EMSCRIPTEN_KEEPALIVE void nev_beallit(const char * s)
++{
++    if (!web_nev) return;
++    web_nev->setText(s);
++    SDL_Event e; // ujrarajzolas
++    SDL_zero(e);
++    e.type = SDL_USEREVENT;
++    SDL_PushEvent(&e);
++}
++#endif
+ 
+ using namespace std;
+ using namespace genv;
+@@ -15,6 +31,10 @@ Jatekmester::Jatekmester(int XX, int YY) : Window(XX,YY) {
+     i1 = new Intwidget(this, 50, 460, 700, 30, "matek irodalom tortenelem fizika szamtech");
+ 
+     ti = new TextInput(this,100,50, 200, 50,"peti");
++#ifdef __EMSCRIPTEN__
++    web_nev = ti;
++    gout.set_title("Widget alkalmaz\u00e1s - Kov\u00e1cs Domonkos");
++#endif
+     ti->getText();
+ 
+     m1 = new Menu(this, 20, 240, 400, 200, 20);
+@@ -85,8 +105,13 @@ Jatekmester::Jatekmester(int XX, int YY) : Window(XX,YY) {
+     });
+ 
+     b6 = new Button(this, 560,240,100,40, "fajlba", [this](){
++        if (m1->ures()) return; // ures lista ne irja felul a mentest
+         m1->fajlba_1();
+         m1->torol();
++        i1->visszaad(m1->muvelet());
++#ifdef __EMSCRIPTEN__
++        EM_ASM({ Module.mentve(); }); // a lap a bongeszo tarolojaba menti
++#endif
+     });
+ 
+     b7 = new Button(this, 560,300,100,40, "fajlbol", [this](){
+@@ -94,9 +119,12 @@ Jatekmester::Jatekmester(int XX, int YY) : Window(XX,YY) {
+         std::string s;
+         std::ifstream bf("adatok.txt");
+         while (getline (bf, s)) {
++            if (!s.empty() && s.back() == '\r') s.pop_back();
++            if (s.find("(") == std::string::npos || s.find(")") == std::string::npos) continue; // hibas sor
+             m1->hozzaad(s);
+         }
+         bf.close();
++        i1->visszaad(m1->muvelet());
+     });
+ 
+ 
+diff --git a/main.cpp b/main.cpp
+index 438411e..69845c1 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -7,7 +7,11 @@ using namespace genv;
+ 
+ int main()
+ {
++#ifdef __EMSCRIPTEN__
++    Jatekmester j(800,510); // az ablak ures also resze a weben nem kell
++#else
+     Jatekmester j(800,800);
++#endif
+ 
+     j.event_loop();
+     gout<< refresh;
+diff --git a/menu.cpp b/menu.cpp
+index df0c5dd..74e66ce 100644
+--- a/menu.cpp
++++ b/menu.cpp
+@@ -40,7 +40,7 @@ Menu::Menu(Window* w, int x, int y, int sx, int sy, int fontSize):Widget(w, x, y
+ 
+     std::string Menu::wertek()
+     {
+-        if(this->kivalasztott > -1)
++        if(this->kivalasztott > -1 && this->kivalasztott < (int)this->lista.size())
+         {
+             return this->lista[this->kivalasztott];
+         }
+@@ -252,6 +252,8 @@ std:: string Menu:: muvelet()
+ 
+ 
+ void Menu::torol(){
++    kivalasztott = -1;
++    elso = 0;
+     lista.clear();
+     szam.clear();
+     szam2.clear();
+@@ -301,7 +303,7 @@ std::string Menu :: keres(std::string c)
+     }
+     else
+     {
+-        for(int i=0; i<=nev.size(); i++)
++        for(int i=0; i<nev.size(); i++)
+         {
+             if(nev[i] == c)
+             {
+@@ -406,17 +408,7 @@ void Menu :: rendezes_szam()
+ 
+ std::string Menu::leker()
+ {
+-    if(lista.size()>0)
+-    {
+-        if(kivalasztott-elso>-1)
+-        {
+-                return lista[this->kivalasztott];
+-        }
+-    }
+-    else
+-    {
+-        return "";
+-    }
++    return wertek();
+ }
+ 
+ 
+@@ -424,7 +416,7 @@ void Menu::kivesz()
+ {
+     if(lista.size()>0)
+     {
+-        if(this->kivalasztott-elso>-1)
++        if(this->kivalasztott-elso>-1 && this->kivalasztott < (int)lista.size())
+         {
+             this->szam.erase(szam.begin()+this->kivalasztott);
+             this->szam2.erase(szam2.begin()+this->kivalasztott);
+@@ -444,7 +436,7 @@ void Menu::kivesz()
+                 }
+             }
+             this->maxi--;
+-
++            this->elso = std::max(0, std::min(this->elso, this->maxi - this->meret));
+         }
+     }
+ }
+diff --git a/menu.hpp b/menu.hpp
+index b13e4b3..342aa40 100644
+--- a/menu.hpp
++++ b/menu.hpp
+@@ -41,6 +41,7 @@ public:
+     virtual std::string keres(std::string c);
+     virtual void fajlba_1();
+     virtual void torol();
++    bool ures() const { return lista.empty(); }
+ 
+     virtual std::string muvelet();
+     virtual int sz1();
+diff --git a/textinput.cpp b/textinput.cpp
+index 635203f..133a042 100644
+--- a/textinput.cpp
++++ b/textinput.cpp
+@@ -26,13 +26,15 @@ void TextInput::handle(event ev)
+ {
+     if(gout.twidth(_content)<size_a-17)
+     {
+-        if (ev.keycode) {
++        if (ev.keycode && ev.keyname != "Space") { // a szokoz szoveges esemenykent is megjon, ne keruljon be ketszer
+         _content += ev.keyutf8;
+     }
+     }
+     if (ev.keycode == key_backspace) {
+         if (!_content.empty()) {
+-            _content.resize(_content.size()-1);
++            // ekezetes betunel a teljes UTF-8 karaktert toroljuk
++            while (_content.size() > 1 && (_content.back() & 0xC0) == 0x80) _content.pop_back();
++            _content.pop_back();
+         }
+     }
+ }
+diff --git a/textinput.hpp b/textinput.hpp
+index 80bb766..edbb3c4 100644
+--- a/textinput.hpp
++++ b/textinput.hpp
+@@ -13,6 +13,7 @@ public:
+     virtual void rajzol() override;
+     virtual void handle(genv::event ev) override;
+     virtual std::string getText();
++    void setText(const std::string& s) { _content = s; }
+ };
+ 
+ 
+diff --git a/window.cpp b/window.cpp
+index 6e07a85..27d0e3e 100644
+--- a/window.cpp
++++ b/window.cpp
+@@ -1,6 +1,9 @@
+ #include "window.hpp"
+ #include "graphics.hpp"
+ #include "widgets.hpp"
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
+ 
+ using namespace std;
+ using namespace genv;
+@@ -11,30 +14,47 @@ Window::Window(int X, int Y) : XX(X), YY(Y) {
+     gout << font("LiberationSans-Regular.ttf", 15);
+ }
+ 
+-void Window::event_loop() {
+-        gout << color(64,64,64) << move_to(0,0) <<box(XX,YY) << color(255,255,255);
+-    for(Widget * wg : widgets) {
+-        wg-> rajzol();
++void Window::kirajzol() {
++    for(Widget * w : widgets) {
++        w->rajzol();
+     }
++    gout << refresh;
++}
+ 
+-    gout<< refresh;
+-    event ev;
+-    int focus = -1;
+-    while(gin >> ev) {
+-        if(ev.type == ev_mouse && ev.button == btn_left) {
+-            for(size_t i=0; i<widgets.size(); i++) {
+-                if(widgets[i]-> is_selected(ev.pos_x, ev.pos_y)) {
+-                    focus = i;
+-                }
++void Window::feldolgoz(const event& ev) {
++    if(ev.type == ev_mouse && ev.button == btn_left) {
++        for(size_t i=0; i<widgets.size(); i++) {
++            if(widgets[i]-> is_selected(ev.pos_x, ev.pos_y)) {
++                focus = i;
+             }
+         }
++    }
++    if(focus!=-1) {
++        widgets[focus] -> handle(ev);
++    }
++}
+ 
+-        if(focus!=-1) {
+-            widgets[focus] -> handle(ev);
+-        }
+-        for(Widget * w : widgets) {
+-            w->rajzol();
++void Window::event_loop() {
++    gout << color(64,64,64) << move_to(0,0) <<box(XX,YY) << color(255,255,255);
++    kirajzol();
++
++#ifdef __EMSCRIPTEN__
++    // A bongeszoben nem blokkolhatunk: kepkockankent feldolgozzuk a varakozo esemenyeket
++    emscripten_set_main_loop_arg([](void * p) {
++        Window * w = static_cast<Window *>(p);
++        event ev;
++        bool volt = false;
++        while (gin >> ev && (ev.type != 0 || ev.keycode != 0)) {
++            w->feldolgoz(ev);
++            volt = true;
+         }
+-        gout << refresh;
++        if (volt) w->kirajzol();
++    }, this, 0, true);
++#else
++    event ev;
++    while(gin >> ev) {
++        feldolgoz(ev);
++        kirajzol();
+     }
++#endif
+ }
+diff --git a/window.hpp b/window.hpp
+index 39acb4e..cf057d2 100644
+--- a/window.hpp
++++ b/window.hpp
+@@ -9,12 +9,15 @@ class Window {
+ protected:
+     int XX = 400;
+     int YY = 400;
++    int focus = -1;
+ 
+     std::vector<Widget *> widgets;
+ public:
+     Window(int X, int Y);
+     virtual ~Window(){ }
+     void event_loop();
++    void feldolgoz(const genv::event& ev);
++    void kirajzol();
+     void registerwidget(Widget * w) {widgets.push_back(w);}
+ };
+ 
