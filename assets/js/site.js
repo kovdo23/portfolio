@@ -402,4 +402,117 @@
 	addEventListener('load', layout);
 	document.fonts?.ready.then(layout);
 	layout();
+
+	/* ---------- Gömbtáblás játékok: görgetésre végigkúszó kígyók ---------- */
+
+	function startTrail() {
+		const root = document.querySelector('.trail'), svg = root.querySelector('.crawl');
+		const globes = [...root.querySelectorAll('.globe')], head = root.querySelector('.trail-head');
+		const STEP = 6;
+		let pts = [], cost = [], size = 1, body = 1, at = null, frame = 0;
+
+		// A játékos színei ugyanazok, mint a játékban és a borítóképen
+		const snakes = [['#f59a0c', '#ffc35a'], ['#a524cf', '#cf72ee']].map(([color, light]) => {
+			const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+			g.innerHTML = `<path fill="${color}" stroke="#2a1546" stroke-linejoin="round"/><path fill="none" stroke="${light}" stroke-linecap="round"/>
+				<g><ellipse rx="31" ry="27" fill="${color}" stroke="#2a1546" stroke-width="6"/><circle cx="12" cy="-13" r="9" fill="#fff"/><circle cx="12" cy="13" r="9" fill="#fff"/><circle cx="15" cy="-13" r="4.8" fill="#2a1546"/><circle cx="15" cy="13" r="4.8" fill="#2a1546"/></g>`;
+			svg.append(g);
+			return { g, skin: g.children[0], shine: g.children[1], face: g.children[2] };
+		});
+
+		// Útvonal: a cím alatt be, a gömbök külső oldalán körbe, a sorok közti résekben át, alul ki
+		function route() {
+			const box = root.getBoundingClientRect(), W = box.width, H = box.height, phone = innerWidth <= 760;
+			const rel = el => { const r = el.getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, w: r.width }; };
+			const [A, B] = globes.map(rel), rows = globes.map(g => rel(g.parentElement)), top = rel(head).b;
+			size = phone ? .62 : 1; body = phone ? 330 : 620;
+			const out = 90, y0 = (top + rows[0].t) / 2, mid = (rows[0].b + rows[1].t) / 2, end = (rows[1].b + H) / 2, tail = body * 2.3;
+			const knots = phone
+				? [[W + out, y0], [W * .5, y0], [A.l, A.t + A.w * .2], [A.l + 6, A.t + A.w * .75], [W * .5, A.b + 26], [W + out, A.b + 10], [W + out * 1.6, (A.b + mid) / 2], [W + out, mid],
+				   [W * .5, mid], [B.l, B.t + B.w * .2], [B.l + 6, B.t + B.w * .75], [W * .5, B.b + 26], [W + out, B.b + 10], [W + out * 1.6, (B.b + end) / 2], [W + out, end], [W * .5, end], [-out, end], [-out - tail, end]]
+				: [[W + out, y0], [W * .62, y0], [A.l + A.w * .35, y0 + 10], [A.l - 6, A.t + A.w * .3], [A.l + 4, A.t + A.w * .72], [A.l + A.w * .45, mid - 10], [W * .55, mid],
+				   [B.r - B.w * .35, mid + 10], [B.r + 6, B.t + B.w * .3], [B.r - 4, B.t + B.w * .72], [B.r - B.w * .45, end - 6], [W * .4, end], [-out, end], [-out - tail, end]];
+			// Catmull–Rom görbe (távolságarányos csomókkal nem hurkol), majd egyenletes mintavétel
+			const P = [knots[0], ...knots, knots.at(-1)], raw = [];
+			for (let i = 1; i < P.length - 2; i++) {
+				const [p0, p1, p2, p3] = [P[i - 1], P[i], P[i + 1], P[i + 2]], n = 60;
+				const d = (a, b) => Math.sqrt(Math.hypot(a[0] - b[0], a[1] - b[1])) || 1, d1 = d(p0, p1), d2 = d(p1, p2), d3 = d(p2, p3);
+				const tan = (a, b, c, u, v) => [0, 1].map(k => ((b[k] - a[k]) / u - (c[k] - a[k]) / (u + v) + (c[k] - b[k]) / v) * d2);
+				const m1 = tan(p0, p1, p2, d1, d2), m2 = tan(p1, p2, p3, d2, d3);
+				for (let j = 0; j < n; j++) {
+					const s = j / n, s2 = s * s, s3 = s2 * s;
+					raw.push([0, 1].map(k => (2 * s3 - 3 * s2 + 1) * p1[k] + (s3 - 2 * s2 + s) * m1[k] + (3 * s2 - 2 * s3) * p2[k] + (s3 - s2) * m2[k]));
+				}
+			}
+			const even = [raw[0]]; let left = STEP;
+			for (let i = 1; i < raw.length; i++) {
+				let [x, y] = raw[i - 1]; const [X, Y] = raw[i]; let len = Math.hypot(X - x, Y - y);
+				while (len >= left) { x += (X - x) * left / len; y += (Y - y) * left / len; len -= left; left = STEP; even.push([x, y]); }
+				left -= len;
+			}
+			// Kígyózás: szelíd oldalirányú hullám az útvonalon
+			pts = even.map((p, i) => {
+				const a = even[Math.max(0, i - 1)], b = even[Math.min(even.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+				const w = Math.sin(i * STEP / (44 * size)) * 11 * size;
+				return [p[0] - (b[1] - a[1]) / l * w, p[1] + (b[0] - a[0]) / l * w];
+			});
+			// Görgetési helyzet minden ponthoz: a fej nagyjából a képernyő alsó harmadában marad
+			let c = y0; cost = even.map((p, i) => c += i ? Math.max(0, p[1] - even[i - 1][1]) + STEP * .1 : 0);
+			// Nyújtás: mire a szekció alja a képernyő kétharmadához ér, a narancs kígyó feje a túlsó szélnél van
+			const exit = cost[even.findLastIndex(p => p[0] > 0)], k = (H - y0) / (exit - y0);
+			cost = cost.map(v => y0 + (v - y0) * k);
+		}
+
+		function draw(snake, headAt) {
+			const n = Math.round(body / STEP), last = Math.min(pts.length - 1, Math.floor(headAt / STEP)), first = Math.max(0, Math.floor(headAt / STEP) - n);
+			snake.g.style.display = last - first < 3 ? 'none' : '';
+			if (last - first < 3) return;
+			const L = [], R = [], M = [];
+			for (let i = first; i <= last; i++) {
+				const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+				const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, r = 20 * size * Math.min(1, .15 + 1.9 * (i - headAt / STEP + n) / n), [x, y] = pts[i];
+				L.push(`${(x + nx * r).toFixed(1)} ${(y + ny * r).toFixed(1)}`); R.unshift(`${(x - nx * r).toFixed(1)} ${(y - ny * r).toFixed(1)}`);
+				if (i > first + n * .25 && i < last - 5) M.push(`${x.toFixed(1)} ${(y - 6 * size).toFixed(1)}`);
+			}
+			snake.skin.setAttribute('d', `M${L.join('L')}L${R.join('L')}Z`);
+			snake.skin.setAttribute('stroke-width', 6 * size);
+			snake.shine.setAttribute('d', M.length ? `M${M.join('L')}` : '');
+			snake.shine.setAttribute('stroke-width', 8 * size);
+			const [x, y] = pts[last], [px, py] = pts[Math.max(0, last - 3)];
+			snake.face.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.atan2(y - py, x - px) * 180 / Math.PI).toFixed(1)}) scale(${size})`);
+		}
+
+		function target() {
+			if (calm) return pts.length * STEP * .5;
+			const want = innerHeight * .66 - root.getBoundingClientRect().top;
+			let lo = 0, hi = cost.length - 1;
+			while (lo < hi) { const m = (lo + hi) >> 1; cost[m] < want ? lo = m + 1 : hi = m; }
+			return lo * STEP;
+		}
+		function render() {
+			draw(snakes[0], at);
+			draw(snakes[1], at - body - 90 * size);   // a lila a narancsot üldözi
+		}
+		let before = 0;
+		function tick(now) {
+			const to = target(), dt = Math.min(now - before, 50); before = now;
+			at += (to - at) * (1 - Math.exp(-dt / 130));
+			if (Math.abs(to - at) < .5) { at = to; frame = 0; } else frame = requestAnimationFrame(tick);
+			render();
+		}
+		function update() {
+			if (calm) return;
+			globes.forEach((g, i) => {
+				const r = g.getBoundingClientRect(), d = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+				g.style.setProperty('--turn', (d * (i ? 1.1 : -1.1)).toFixed(4));
+				g.style.setProperty('--grow', (1 - .35 * clamp(d * 1.2 - .1)).toFixed(4));
+			});
+			if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); }
+		}
+		function layout() { route(); at = target(); render(); update(); }
+		addEventListener('scroll', update, { passive: true });
+		new ResizeObserver(layout).observe(root);
+		layout();
+	}
+	startTrail();
 })();

@@ -5,6 +5,7 @@ import math, os
 INK, INK2, INK3 = '#2a1546', '#3d2263', '#56377f'
 YELLOW, CORAL, PINK, GREEN, WHITE = '#ffcb2e', '#ff5a3d', '#ffb0d4', '#35c795', '#ffffff'
 LILAC, BLUE = '#d9cbe4', '#4a7dff'
+P1, P2 = '#f59a0c', '#a524cf'   # a Fullerene Snake két játékosa, ugyanaz, mint a játékban (js/snakes.js)
 OUT = os.path.join(os.path.dirname(__file__), '..', 'images', 'vector')
 
 
@@ -13,7 +14,7 @@ def mix(a, b, k):
     return '#' + ''.join('%02x' % round(x + (y - x) * k) for x, y in zip(A, B))
 
 def shade(c, k):   # a sárga narancsba, a többi szín lilába sötétedik
-    return mix(c, '#d9480f', min(1, k*1.3)) if c in (YELLOW, '#ffb000') else mix(c, '#46145a', k)
+    return mix(c, '#d9480f', min(1, k*1.3)) if c in (YELLOW, P1, '#ffb000') else mix(c, '#46145a', k)
 def poly(pts, fill, extra=''):
     return f'<path d="M{"L".join(f"{x:.1f} {y:.1f}" for x, y in pts)}Z" fill="{fill}" {extra}/>'
 def rect(x, y, w, h, fill, r=0, extra=''): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" {extra}/>'
@@ -62,8 +63,8 @@ def hull(pts):
 LIGHT = unit((-.55, .75, .6))
 
 
-# ---------- Sakktábla: 72 mező = 12 ötszög + 60 hatszög, G(2,1) Goldberg-poliéder ----------
-def chess():
+# ---------- Közös gömbtábla: 72 mező = 12 ötszög + 60 hatszög, G(2,1) Goldberg-poliéder ----------
+def sphere():
     g, V = (1 + 5 ** .5) / 2, []
     for s in (1, -1):
         for t in (g, -g): V += [(0, s, t), (s, t, 0), (t, 0, s)]
@@ -73,6 +74,13 @@ def chess():
                                 if near(a, b) and near(b, c) and near(a, c) and dot(cross(V[a], V[b]), V[c]) < 0]
     links = [sorted((j for j in range(72) if j != i), key=lambda j: -dot(N[i], N[j]))[:5 if i < 12 else 6] for i in range(72)]
     assert len(N) == 72 and all(i in links[j] for i in range(72) for j in links[i])
+    corner = lambda a, b, c: mul(add(add(cross(b, c), cross(c, a)), cross(a, b)), 1/dot(a, cross(b, c)))
+    return N, links, near, corner
+
+
+# ---------- Sakktábla ----------
+def chess():
+    N, links, near, corner = sphere()
     def steps(a):   # lépéstávolság a mezők között
         d, q = {a: 0}, [a]
         for i in q:
@@ -87,7 +95,6 @@ def chess():
     view = lambda p: tuple(sum(dst[k][i]*dot(src[k], p) for k in range(3)) for i in range(3))
     SC = 345
     proj = lambda p: (500 + p[0]*SC*6/(6-p[2]), 530 - p[1]*SC*6/(6-p[2]))
-    corner = lambda a, b, c: mul(add(add(cross(b, c), cross(c, a)), cross(a, b)), 1/dot(a, cross(b, c)))
 
     # felállás: arany bástya, 5 gyalog, 5 bástya; a túloldalon a sötét sereg
     men = {}
@@ -159,6 +166,62 @@ def chess():
             out.append(poly([proj(p) for p in top], mix(INK, INK3, l*.8) if t['color'] == INK else shade(t['color'], .27*(1-l))))
             if t['man']: out.append(piece(t, *t['man']))
     save('sakk', 1000, 1000, out)
+
+
+# ---------- Fullerene Snake: két kígyó ugyanazon a táblán ----------
+def fullerene():
+    N, links, _, corner = sphere()
+    view = lambda p: turn(p, .5, .35)
+    SC = 405
+    proj = lambda p: (500 + p[0]*SC*6/(6-p[2]), 500 - p[1]*SC*6/(6-p[2]))
+    at = [view(n) for n in N]
+    def crawl(spots):   # a megadott képpontokhoz legközelebbi mezőkön végig, szomszédról szomszédra
+        goal = [min((i for i in range(72) if at[i][2] > 0), key=lambda i: math.dist(proj(at[i]), s)) for s in spots]
+        way = [goal[0]]
+        for g in goal[1:]:
+            while way[-1] != g: way.append(max((j for j in links[way[-1]] if j not in way), key=lambda j: dot(N[j], N[g])))
+        return way
+    snakes = [(crawl([(250, 560), (330, 300), (560, 250), (620, 420)]), P1), (crawl([(780, 360), (740, 640), (500, 740), (400, 620)]), P2)]
+    assert not set(snakes[0][0]) & set(snakes[1][0])
+
+    out, core = [], False
+    for i in sorted(range(72), key=lambda i: at[i][2]):
+        if at[i][2] > 0 and not core:   # sötét mag a mezők közti hézagok mögött
+            core = True; out.append(circle(500, 500, round(SC*6*.87/math.sqrt(36-.87**2), 1), '#1b0d2f'))
+        n = N[i]
+        u = unit(sub(N[links[i][0]], mul(n, dot(n, N[links[i][0]])))); w = cross(n, u)
+        ar = sorted((N[j] for j in links[i]), key=lambda a: math.atan2(dot(a, w), dot(a, u)))
+        top = [view(add(n, mul(sub(corner(n, a, ar[(k+1) % len(ar)]), n), .91))) for k, a in enumerate(ar)]
+        low = [mul(p, .88) for p in top]
+        l = max(0, min(1, dot(at[i], LIGHT)*1.15))
+        c = INK if i < 12 else next((mix(WHITE, s, .45) for way, s in snakes if i in way), WHITE if i % 2 else LILAC)
+        for k, p in enumerate(top):
+            j = (k+1) % len(top); m = unit(cross(sub(low[k], p), sub(top[j], p)))
+            if dot(m, sub((0, 0, 6), p)) > 0: out.append(poly([proj(q) for q in (p, top[j], low[j], low[k])], shade(c, .5)))
+        if dot(at[i], sub((0, 0, 6), top[0])) > 0: out.append(poly([proj(p) for p in top], mix(INK, INK3, l*.8) if c == INK else shade(c, .27*(1-l))))
+
+    for way, color in snakes:
+        # sima görbe a mezőközepeken át, a gömb fölé emelve
+        P = [at[i] for i in way]; P = [P[0], *P, P[-1]]; curve = []
+        for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+            for s in range(8):
+                t = s/8
+                q = [.5*(2*b[k] + (c[k]-a[k])*t + (2*a[k]-5*b[k]+4*c[k]-d[k])*t*t + (3*b[k]-a[k]-3*c[k]+d[k])*t**3) for k in range(3)]
+                curve.append(mul(unit(q), 1.06))
+        curve.append(mul(unit(P[-1]), 1.06))
+        pts = [proj(p) for p in curve]; last = len(pts) - 1
+        R = [30*min(1, .35 + 1.9*k/last) for k in range(last + 1)]   # a farok elvékonyodik
+        def tube(col, grow, dx=0, dy=0):
+            body = ''.join(poly(hull([(x+dx+(r*grow[0]+grow[1])*math.cos(a*math.pi/9), y+dy+(r*grow[0]+grow[1])*math.sin(a*math.pi/9)) for x, y, r in ((*pts[k], R[k]), (*pts[k+1], R[k+1])) for a in range(18)]), col) for k in range(last))
+            x, y = pts[last]
+            return body + circle(f'{x+dx:.1f}', f'{y+dy:.1f}', round(44*grow[0] + grow[1], 1), col)
+        out += [tube(INK, (1, 7)), tube(shade(color, .4), (1, 0)), tube(color, (.72, 0), -4, -5)]
+        (x, y), (px, py) = pts[last], pts[last - 5]
+        a = math.atan2(y - py, x - px)
+        for s in (-1, 1):   # szemek
+            ex, ey = x + 17*math.cos(a) - s*19*math.sin(a), y + 17*math.sin(a) + s*19*math.cos(a)
+            out += [circle(f'{ex:.1f}', f'{ey:.1f}', 12, WHITE), circle(f'{ex+4*math.cos(a):.1f}', f'{ey+4*math.sin(a):.1f}', 6.5, INK)]
+    save('fulleren-kigyo', 1000, 1000, out)
 
 
 # ---------- Kocka-naprendszer ----------
@@ -339,4 +402,4 @@ def bike():
 
 
 if __name__ == '__main__':
-    for draw in (chess, solar, snake, widget, layoffs, stockout, survey, bike): draw()
+    for draw in (chess, fullerene, solar, snake, widget, layoffs, stockout, survey, bike): draw()
