@@ -114,6 +114,7 @@
 			};
 			const faces = (pts, n) => dot(n, add([0, 0, 5], mul(pts[0], -1))) > 0;
 
+			canvas.ball = { x: cx, y: cy, r: R * 1.2 }; // a kurzor ebből tudja, mikor van a tábla fölött
 			ctx.clearRect(0, 0, W, H);
 			// Sötét mag a mezők mögött; szétnyíláskor eltűnik
 			const core = .87 * clamp(1 - spread / .5);
@@ -202,12 +203,87 @@
 	}
 	$$('[data-ball]').forEach(startBall);
 
+	/* ---------- Kurzor: pötty + utána úszó hatszög (csak egérrel) ---------- */
+
+	function startCursor() {
+		const HEXAGON = 'M50 6 88 28V72L50 94 12 72V28Z';
+		const ARROW = '<svg viewBox="0 0 16 24"><path d="M4 4 12 12 4 20"/><path d="M4 4 12 12 4 20"/></svg>';
+		const el = document.createElement('div');
+		el.className = 'cursor';
+		el.setAttribute('aria-hidden', 'true');
+		el.innerHTML = `<div class="cursor-hex"><svg viewBox="0 0 100 100"><path d="${HEXAGON}"/><path d="${HEXAGON}"/></svg></div><div class="cursor-dot"><i></i>${ARROW}${ARROW}</div>`;
+		document.body.append(el);
+		const [hex, dot] = el.children, root = document.documentElement;
+		let x = 0, y = 0, hx = 0, hy = 0, last = 0, frame = 0, on = false, down = false;
+
+		const show = v => { if (v === on) return; on = v; root.classList.toggle('has-cursor', v); };
+		const look = target => {
+			const ball = target?.ball, r = ball && target.getBoundingClientRect();
+			const grab = ball && (down || Math.hypot(x - r.left - ball.x, y - r.top - ball.y) < ball.r);
+			el.dataset.mode = grab ? 'grab' : target?.closest?.('a, button') ? 'link' : '';
+		};
+		const tick = now => {
+			const k = 1 - Math.exp(-Math.min(now - last, 50) / 75); last = now;
+			hx += (x - hx) * k; hy += (y - hy) * k;
+			hex.style.transform = `translate(${hx}px, ${hy}px)`;
+			frame = Math.hypot(x - hx, y - hy) > .1 ? requestAnimationFrame(tick) : 0;
+		};
+
+		addEventListener('pointermove', e => {
+			if (e.pointerType !== 'mouse') { show(false); return; }
+			x = e.clientX; y = e.clientY;
+			if (!on) { hx = x; hy = y; show(true); }
+			dot.style.transform = `translate(${x}px, ${y}px)`;
+			look(e.target);
+			if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+		}, { passive: true });
+		// Görgetéskor az egér áll, de alatta más elem lehet
+		addEventListener('scroll', () => { if (on && !down) look(document.elementFromPoint(x, y)); }, { passive: true });
+		root.addEventListener('pointerleave', () => show(false));
+		addEventListener('blur', () => show(false));
+
+		const release = () => { down = false; el.classList.remove('down'); };
+		addEventListener('pointerup', release);
+		addEventListener('pointercancel', release);
+		addEventListener('pointerdown', e => {
+			if (e.pointerType !== 'mouse') { show(false); return; }
+			down = true; el.classList.add('down');
+			if (el.dataset.mode === 'grab') return;
+			// Kattintáskor apró, színes mezők pattannak szét
+			['#ff5a3d', '#ffb0d4', '#35c795', '#ffcb2e', '#2a1546', '#fff'].forEach((color, i) => {
+				const bit = document.createElement('i'), a = i * Math.PI / 3 + .5, at = `translate(${e.clientX}px, ${e.clientY}px)`;
+				bit.className = 'cursor-bit';
+				bit.style.background = color;
+				el.append(bit);
+				bit.animate([
+					{ transform: `${at} scale(.4)`, easing: 'ease-out' },
+					{ transform: `${at} translate(${Math.cos(a) * 42}px, ${Math.sin(a) * 42}px) rotate(90deg) scale(1)`, offset: .4, easing: 'ease-in' },
+					{ transform: `${at} translate(${Math.cos(a) * 58}px, ${Math.sin(a) * 58}px) rotate(160deg) scale(0)` }
+				], { duration: 560 }).onfinish = () => bit.remove();
+			});
+		});
+	}
+	if (!calm && matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) startCursor();
+
 	/* ---------- Beúszó elemek ---------- */
 
 	const reveal = new IntersectionObserver(list => list.forEach(e => {
 		if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
 	}), { rootMargin: '0px 0px -12% 0px' });
 	$$('[data-reveal]').forEach(el => reveal.observe(el));
+
+	/* ---------- Lefelé görgetve elbújó, felfelé visszatérő menü ---------- */
+
+	const nav = document.querySelector('.nav');
+	let turnY = scrollY, lastY = scrollY;
+	addEventListener('scroll', () => {
+		const y = Math.max(0, scrollY), away = nav.classList.contains('away');
+		if (away ? y > lastY : y < lastY) turnY = y; // a menü állapotát megerősítő irány: innen mérünk újra
+		if (y < 80) nav.classList.remove('away');
+		else if (!away && y - turnY > 24) { nav.classList.add('away'); turnY = y; }
+		else if (away && turnY - y > 24) { nav.classList.remove('away'); turnY = y; }
+		lastY = y;
+	}, { passive: true });
 
 	/* ---------- Aktív menüpont ---------- */
 
@@ -242,6 +318,29 @@
 	const data = document.querySelector('.data'), track = data.querySelector('.track'), slides = [...track.children];
 	let sticks = [], travel = 0;
 
+	// Snake: görgetésre mezőről mezőre lép, ételenként egyet nő, a pálya szélén átér a túloldalra
+	const board = document.querySelector('.snake svg'), snakeCard = cards.findIndex(li => li.contains(board));
+	const cells = [...board.querySelectorAll('[data-cell]')].sort((a, b) => a.dataset.cell - b.dataset.cell);
+	const spots = cells.map(g => { const r = g.querySelector('rect'); return [r.getAttribute('x') - 4, r.getAttribute('y') - 4]; });
+	const foods = [...board.querySelectorAll('[data-food]')].sort((a, b) => (a.dataset.food < 0) - (b.dataset.food < 0) || a.dataset.food - b.dataset.food);
+	const face = board.querySelector('.face'), START = 9;
+	let lastHead = -1;
+
+	function moveSnake(progress) {
+		const head = START + Math.round(progress * (cells.length - 1 - START));
+		if (head === lastHead) return;
+		lastHead = head;
+		const eaten = foods.filter(f => f.dataset.food >= 0 && f.dataset.food <= head).length;
+		const tail = head - START - eaten;
+		cells.forEach((g, i) => g.classList.toggle('off', i > head || i < tail));
+		foods.forEach((g, i) => g.classList.toggle('off', i !== eaten));
+		const [x, y] = spots[head], [px, py] = spots[head - 1];
+		let dx = Math.sign(x - px), dy = Math.sign(y - py);
+		if (Math.abs(x - px) > 60) dx = -dx;   // átlépett a pálya szélén
+		if (Math.abs(y - py) > 60) dy = -dy;
+		face.setAttribute('transform', `translate(${x} ${y}) rotate(${Math.atan2(dy, dx) * 180 / Math.PI} 30 30)`);
+	}
+
 	function layout() {
 		// A képernyőnél magasabb kártya csak akkor tapad meg, ha az alja is látszott már
 		sticks = cards.map(li => {
@@ -272,6 +371,7 @@
 			el.style.setProperty('--enter', enter[i].toFixed(4));
 			el.style.setProperty('--cover', (enter[i + 1] || 0).toFixed(4));
 		});
+		moveSnake(clamp((enter[snakeCard] - .4 + (enter[snakeCard + 1] || 0)) / 1.15));
 
 		if (data.classList.contains('pinned')) {
 			const x = clamp(-data.getBoundingClientRect().top, 0, travel);
