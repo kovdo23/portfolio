@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fullerene Snake - Kovács Domonkos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l12 7v14l-12 7-12-7V9z' fill='%233f8fc0'/><path d='M9 20c3-8 5 3 8-3s4-4 6-5' stroke='%23f59a0c' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<link rel="modulepreload" href="vendor/three.core.js">
+</head>
+<body>
+<aside class="panel" id="left" aria-label="Játékállás">
+  <a class="back" href="../index.html">← Vissza a portfólióra</a>
+  <h1>Fullerén Kígyó</h1>
+
+  <section class="status" id="status">
+    <p class="phase" id="phase">Betöltés</p>
+    <p class="turn"><i class="chip" id="turn-chip"></i><span id="turn-name"></span></p>
+    <p class="prompt" id="prompt" role="status"></p>
+    <button id="pass" class="primary" hidden>Passz: nincs szabályos lépés</button>
+  </section>
+
+  <dl class="counters">
+    <div><dt>Kör</dt><dd id="turn-count">–</dd></div>
+    <div id="passive-box"><dt>Harapás nélkül</dt><dd id="passive">–</dd></div>
+    <div id="left-box"><dt>Hátralévő íz</dt><dd id="remaining">–</dd></div>
+  </dl>
+
+  <section id="anatomy">
+    <h2>Kijelölt kígyó</h2>
+    <p class="thread" id="thread"></p>
+  </section>
+
+  <section>
+    <h2>Új állás</h2>
+    <div class="buttons">
+      <button data-load="new">Új játék (lerakás)</button>
+      <button data-load="test">Tesztpálya betöltése</button>
+    </div>
+    <h2>Tesztállások</h2>
+    <div class="buttons">
+      <button data-load="1">Hurok és anatómia</button>
+      <button data-load="2">Harapás és kettészakadás</button>
+      <button data-load="3">Összeolvadás és Y-anomália</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Megjelenítés</h2>
+    <label><input type="checkbox" id="opt-numbers" checked> Mezőszámok</label>
+    <label><input type="checkbox" id="opt-wire"> Élszomszédsági drótváz</label>
+  </section>
+</aside>
+
+<main id="stage">
+  <canvas id="view" aria-label="A 72 mezős játéktábla"></canvas>
+  <ul class="legend" id="legend" hidden>
+    <li><i style="background:#ffe14a"></i>Kúszás</li>
+    <li><i style="background:#14e0c0"></i>Biccentés</li>
+    <li><i style="background:#f2303a"></i>Harapás</li>
+  </ul>
+  <p class="hover" id="hover"></p>
+  <div class="result" id="result" role="alert" hidden>
+    <strong id="result-title"></strong>
+    <span id="result-reason"></span>
+    <div class="buttons row">
+      <button class="primary" data-load="new">Új játék</button>
+      <button data-load="test">Tesztpálya</button>
+    </div>
+  </div>
+</main>
+
+<aside class="panel" id="right" aria-label="Kígyók és napló">
+  <section><h2><i class="chip p1"></i>Játékos 1</h2><ul class="snakes" id="snakes-1"></ul></section>
+  <section><h2><i class="chip p2"></i>Játékos 2</h2><ul class="snakes" id="snakes-2"></ul></section>
+  <section class="log-section">
+    <h2>Lépésnapló</h2>
+    <ol class="log" id="log"></ol>
+  </section>
+  <p class="check" id="check"></p>
+</aside>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

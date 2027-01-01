@@ -32,6 +32,7 @@
 	<nav class="nav" aria-label="Fő navigáció">
 		<a class="nav-name" href="#top">Kovács Domonkos</a>
 		<a href="#jatekok">Játékok</a>
+		<a href="#cpp">C++</a>
 		<a href="#adatok">Adatok</a>
 		<a href="#rolam">Rólam</a>
 		<a href="#kapcsolat">Kapcsolat</a>
@@ -58,28 +59,51 @@
 			<ul data-slide="1"><li>SQL</li><li>Power BI</li><li>Power Query</li><li>DAX</li><li>Excel</li><li>MySQL</li></ul>
 		</section>
 
-		<!-- Játékok: egymásra csúszó színes kártyák -->
-		<section class="games" id="jatekok">
+		<!-- Gömbtáblás játékok: átlós elrendezés, görgetésre két kígyó kúszik végig a gömbök között -->
+		<section class="trail" id="jatekok">
+			<div class="trail-head">
+				<h2 data-reveal>Játékok 72&nbsp;mezős gömbön</h2>
+				<p data-reveal>Két játék közös táblán: 12 ötszög és 60 hatszög. Mindkettő kipróbálható a böngészőben.</p>
+			</div>
+
+			<svg class="crawl" aria-hidden="true"></svg>
+			<div class="stops">
+				<article class="stop chess">
+					<div class="globe"><img src="images/vector/sakk.svg" decoding="async" fetchpriority="low" width="1000" height="1000" alt="Gömbszerű, ötszögekből és hatszögekből álló színes sakktábla bábukkal" loading="lazy"></div>
+					<div class="stop-text" data-reveal>
+						<h3>3D Chess Variant Engine</h3>
+						<p>Sakkváltozat egy 72 mezős, gömbszerű táblán, amely 12 ötszögből és 60 hatszögből áll. A motor állapotgépe és lépésellenőrzése objektumorientált C++ architektúrára épül.</p>
+						<p class="tags">C++, OOP, adatszerkezetek, algoritmusok</p>
+						<div class="buttons">
+							<a class="btn" href="https://sakk.itk.ppke.hu/" target="_blank" rel="noopener">Játék indítása</a>
+							<a class="btn line" href="https://github.com/kovdo23/3D_Chess_Project/blob/main/README.md" target="_blank" rel="noopener">Forráskód</a>
+						</div>
+					</div>
+				</article>
+				<article class="stop fullerene">
+					<div class="globe"><img src="images/vector/fulleren-kigyo.svg" decoding="async" width="1000" height="1000" alt="Gömbszerű, ötszögekből és hatszögekből álló tábla, rajta egy narancssárga és egy lila kígyó" loading="lazy"></div>
+					<div class="stop-text" data-reveal>
+						<h3>Fullerene Snake</h3>
+						<p>Kétszemélyes, körökre osztott Snake a sakk gömbtábláján. A kígyók kúsznak, harapnak, kettészakadnak és összeolvadnak. A szabályokat C++ motor számolja, amely WebAssemblyként fut a böngészőben.</p>
+						<p class="tags">C++, gráfalgoritmusok, WebAssembly, Three.js</p>
+						<div class="buttons">
+							<a class="btn" href="fullerene_snake/index.html" target="_blank" rel="noopener">Játék indítása</a>
+							<!-- Ha publikus a repó: href="..." target="_blank" rel="noopener" kell ide, a role, aria-disabled és title pedig törölhető -->
+							<a class="btn line" role="link" aria-disabled="true" title="Hamarosan">Forráskód</a>
+						</div>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<!-- További C++ projektek: egymásra csúszó színes kártyák -->
+		<section class="games" id="cpp">
 			<div class="head">
-				<h2 data-reveal>Játékok és C++ alkalmazások</h2>
-				<p data-reveal>C++ nyelven, modern OpenGL-lel és SDL2-vel. Mind a négy kipróbálható a böngészőben.</p>
+				<h2 data-reveal>C++ és OpenGL projektek</h2>
+				<p data-reveal>C++ nyelven, modern OpenGL-lel és SDL2-vel. Mind a három kipróbálható a böngészőben.</p>
 			</div>
 
 			<ul class="stack">
-				<li>
-					<article class="game chess">
-						<div class="game-text">
-							<h3>3D Chess Variant Engine</h3>
-							<p>Sakkváltozat egy 72 mezős, gömbszerű táblán, amely 12 ötszögből és 60 hatszögből áll. A motor állapotgépe és lépésellenőrzése objektumorientált C++ architektúrára épül.</p>
-							<p class="tags">C++, OOP, adatszerkezetek, algoritmusok</p>
-							<div class="buttons">
-								<a class="btn" href="https://sakk.itk.ppke.hu/" target="_blank" rel="noopener">Játék indítása</a>
-								<a class="btn line" href="https://github.com/kovdo23/3D_Chess_Project/blob/main/README.md" target="_blank" rel="noopener">Forráskód</a>
-							</div>
-						</div>
-						<div class="game-art"><img src="images/vector/sakk.svg" decoding="async" fetchpriority="low" width="1000" height="1000" alt="Gömbszerű, ötszögekből és hatszögekből álló színes sakktábla bábukkal" loading="lazy"></div>
-					</article>
-				</li>
 				<li>
 					<article class="game solar">
 						<div class="orbits" aria-hidden="true"><i></i><i></i><i></i></div>
